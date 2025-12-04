@@ -236,6 +236,10 @@
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
         }
 
+        .draggable-component.dragging {
+            opacity: 0.5;
+        }
+
         .design-slot {
             background: white;
             padding: 15px;
@@ -243,6 +247,7 @@
             border-radius: 6px;
             border: 2px dashed #ccc;
             min-height: 70px;
+            transition: all 0.3s ease;
         }
 
         .design-slot.highlight {
@@ -250,10 +255,28 @@
             background: #f0f7ff;
         }
 
+        .design-slot.correct-slot {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .design-slot.incorrect-slot {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .design-feedback {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
         .solution-btn {
-            display: block;
-            margin: 20px auto;
-            padding: 12px 30px;
+            display: inline-block;
+            margin: 10px 5px;
+            padding: 12px 25px;
             background: #3C6EAC;
             color: white;
             border: none;
@@ -267,6 +290,22 @@
         .solution-btn:hover {
             background: #2c5a94;
             transform: translateY(-2px);
+        }
+
+        .solution-btn.secondary {
+            background: #6c757d;
+        }
+
+        .solution-btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        .solution-btn.success {
+            background: #4caf50;
+        }
+
+        .solution-btn.success:hover {
+            background: #3d8b40;
         }
 
         .explanation {
@@ -288,6 +327,63 @@
             margin-bottom: 10px;
         }
 
+        .solution-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .solution-table th {
+            background: #3C6EAC;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .solution-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .solution-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .solution-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            background: #f0f7ff;
+            border-radius: 8px;
+            border: 1px solid #3C6EAC;
+            display: none;
+        }
+
+        .score-display.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3C6EAC;
+            margin: 10px 0;
+        }
+
+        .score-message {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
         .footer {
             text-align: center;
             margin-top: 40px;
@@ -295,6 +391,25 @@
             border-top: 1px solid #ddd;
             color: #666;
             font-size: 0.9rem;
+        }
+
+        .model-solution-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px dashed #6A9AD6;
+            border-radius: 8px;
+            color: #3C6EAC;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .model-solution-btn:hover {
+            background: #e3f2fd;
+            border-color: #3C6EAC;
         }
 
         @media (max-width: 768px) {
@@ -308,6 +423,12 @@
             
             .header h1 {
                 font-size: 2rem;
+            }
+            
+            .solution-btn {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
             }
         }
     </style>
@@ -662,51 +783,108 @@ spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")
                 </div>
             </div>
 
-            <button class="solution-btn" id="validate-design">Validate Design</button>
-            <button class="solution-btn" data-item="5" style="background: #6c757d;">Show Model Solution</button>
+            <div class="button-group">
+                <button class="solution-btn" id="validate-design">Validate Design</button>
+                <button class="solution-btn secondary" id="show-model-solution">Show Model Solution</button>
+                <button class="solution-btn secondary" id="clear-design">Clear Design</button>
+            </div>
+
+            <div class="score-display" id="score-display">
+                <div class="score-value" id="score-value">0/5</div>
+                <div class="score-message" id="score-message"></div>
+                <p>Review the model solution below to see the recommended architecture.</p>
+            </div>
+
+            <button class="model-solution-btn" id="toggle-model-solution">
+                <i class="fas fa-chevron-down"></i> View Model Solution
+            </button>
 
             <div class="explanation" id="explanation-5">
-                <h4><i class="fas fa-check-circle"></i> Model Solution</h4>
+                <h4><i class="fas fa-check-circle"></i> Model Solution for IoT Data Ingestion</h4>
+                
                 <p><strong>Recommended Architecture:</strong></p>
-                <table style="width:100%; border-collapse: collapse; margin: 15px 0;">
-                    <tr style="background:#f8f9fa;">
-                        <th style="padding:10px; text-align:left;">Layer</th>
-                        <th style="padding:10px; text-align:left;">Component</th>
-                        <th style="padding:10px; text-align:left;">Rationale</th>
-                    </tr>
-                    <tr>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Ingestion</strong></td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">Auto Loader with cloudFiles</td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">Efficiently ingests 10k devices × 12/min = 120k files/minute</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Processing</strong></td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">Delta Live Tables + Medallion</td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">Provides ETL framework with Bronze(raw)/Silver(cleaned)/Gold(aggregated)</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Quality</strong></td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">DLT Expectations + SQL Alerts</td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">Detects/quarantines malformed records with alerting</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Storage</strong></td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">Delta Tables + Unity Catalog</td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">Provides Time Travel, ACID transactions, and governance</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Monitoring</strong></td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">SQL Alerts + Streaming Checkpoints</td>
-                        <td style="padding:10px; border-bottom:1px solid #ddd;">Ensures data freshness and pipeline reliability</td>
-                    </tr>
+                <table class="solution-table">
+                    <thead>
+                        <tr>
+                            <th>Layer</th>
+                            <th>Recommended Component</th>
+                            <th>Alternative Options</th>
+                            <th>Rationale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Ingestion</strong></td>
+                            <td><span class="correct-solution">Auto Loader with cloudFiles</span></td>
+                            <td>Spark Streaming with foreachBatch</td>
+                            <td>Auto Loader automatically scales to handle 10k devices × 12/min = 120k files/minute</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Processing</strong></td>
+                            <td><span class="correct-solution">Delta Live Tables</span> + <span class="correct-solution">Medallion Architecture</span></td>
+                            <td>Custom Spark Structured Streaming</td>
+                            <td>DLT provides declarative ETL with automatic orchestration, state management, and error handling</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Quality</strong></td>
+                            <td><span class="correct-solution">DLT Expectations</span> + <span class="correct-solution">SQL Alerts</span></td>
+                            <td>Custom validation with quarantine tables</td>
+                            <td>DLT expectations automatically quarantine malformed records; SQL Alerts notify on data quality issues</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Storage</strong></td>
+                            <td><span class="correct-solution">Delta Tables</span> + <span class="correct-solution">Unity Catalog</span></td>
+                            <td>Regular Parquet tables</td>
+                            <td>Delta provides ACID transactions, time travel for 7-year retention, and efficient updates</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Monitoring</strong></td>
+                            <td><span class="correct-solution">SQL Alerts</span> + <span class="correct-solution">Streaming Checkpoints</span></td>
+                            <td>Custom monitoring dashboards</td>
+                            <td>Ensures data freshness (<30s) and pipeline reliability with checkpoint recovery</td>
+                        </tr>
+                    </tbody>
                 </table>
-                <p><strong>Key Design Decisions:</strong></p>
-                <ol>
-                    <li><strong>Auto Loader:</strong> Scales automatically with incoming file volume</li>
-                    <li><strong>Delta Live Tables:</strong> Manages streaming state, handles late data, provides data quality</li>
-                    <li><strong>Medallion Architecture:</strong> Separates concerns and enables incremental quality improvements</li>
-                    <li><strong>7-Year Retention:</strong> Configure Delta table retention policies, archive cold data to cheaper storage</li>
-                </ol>
+
+                <div style="margin-top: 20px; padding: 15px; background: #e8f5e9; border-radius: 6px;">
+                    <h5><i class="fas fa-lightbulb"></i> Key Design Decisions:</h5>
+                    <ol>
+                        <li><strong>Auto Loader over custom streaming:</strong> Auto Loader automatically discovers new files and scales without manual partitioning</li>
+                        <li><strong>DLT over custom Spark:</strong> DLT handles state management, late data, and provides built-in data quality features</li>
+                        <li><strong>Medallion Architecture:</strong> Bronze (raw), Silver (validated), Gold (aggregated) layers ensure data quality progression</li>
+                        <li><strong>7-Year Retention:</strong> Configure Delta table retention with <code>spark.databricks.delta.retentionDurationCheck.enabled</code> and archive cold data to cheaper storage</li>
+                        <li><strong>Real-time Requirements:</strong> 30-second SLA achieved with streaming processing and Delta's quick file availability</li>
+                    </ol>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 6px;">
+                    <h5><i class="fas fa-code"></i> Sample Implementation Snippet:</h5>
+                    <div class="code-block">
+# Bronze layer - raw ingestion<br>
+@dlt.table(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;comment="Raw IoT device data"<br>
+)<br>
+def bronze_iot():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spark.readStream.format("cloudFiles")<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.option("cloudFiles.format", "json")<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.load("/iot-data/")<br>
+&nbsp;&nbsp;&nbsp;&nbsp;)<br><br>
+
+# Silver layer - validated data<br>
+@dlt.table(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;comment="Cleaned IoT data",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;expectations={<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"valid_timestamp": "timestamp IS NOT NULL",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"valid_device_id": "device_id IS NOT NULL"<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+)<br>
+@dlt.expect_or_drop("valid_timestamp")<br>
+@dlt.expect_or_quarantine("valid_device_id")<br>
+def silver_iot():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return dlt.read("bronze_iot")
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -734,6 +912,9 @@ spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")
                     // Show corresponding item
                     items.forEach(item => item.classList.remove('active'));
                     document.getElementById(`item-${level}`).classList.add('active');
+                    
+                    // Hide score display when switching tabs
+                    document.getElementById('score-display').classList.remove('show');
                 });
             });
             
@@ -743,7 +924,7 @@ spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")
                     // Remove selection from siblings
                     const siblings = this.parentElement.children;
                     for (let sibling of siblings) {
-                        sibling.classList.remove('selected');
+                        sibling.classList.remove('selected', 'correct', 'incorrect');
                     }
                     
                     // Select this option
@@ -788,11 +969,11 @@ spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")
             document.querySelectorAll('.draggable-component').forEach(component => {
                 component.addEventListener('dragstart', function(e) {
                     draggedComponent = this;
-                    this.style.opacity = '0.5';
+                    this.classList.add('dragging');
                 });
                 
                 component.addEventListener('dragend', function() {
-                    this.style.opacity = '1';
+                    this.classList.remove('dragging');
                     draggedComponent = null;
                 });
             });
@@ -812,36 +993,204 @@ spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")
                     this.classList.remove('highlight');
                     
                     if (draggedComponent) {
+                        // Clear any existing content
+                        this.innerHTML = `<strong>${this.getAttribute('data-slot').charAt(0).toUpperCase() + this.getAttribute('data-slot').slice(1)} Layer:</strong>`;
+                        
                         // Clone the component
                         const clonedComponent = draggedComponent.cloneNode(true);
                         clonedComponent.style.opacity = '1';
                         clonedComponent.draggable = false;
                         clonedComponent.style.cursor = 'default';
                         
-                        // Clear slot and add component
-                        this.innerHTML = `<strong>${this.getAttribute('data-slot').charAt(0).toUpperCase() + this.getAttribute('data-slot').slice(1)} Layer:</strong>`;
+                        // Add component to slot
                         this.appendChild(clonedComponent);
+                        
+                        // Remove the component from pool (for demo purposes)
+                        draggedComponent.style.display = 'none';
                     }
                 });
             });
             
-            // Validate design button
-            document.getElementById('validate-design').addEventListener('click', function() {
-                alert('Design validation would occur in the actual exam environment. For this demo, see the "Model Solution" for recommended architecture.');
+            // Clear design button
+            document.getElementById('clear-design').addEventListener('click', function() {
+                // Clear all slots
+                document.querySelectorAll('.design-slot').forEach(slot => {
+                    slot.innerHTML = `<strong>${slot.getAttribute('data-slot').charAt(0).toUpperCase() + slot.getAttribute('data-slot').slice(1)} Layer:</strong> Drag component here`;
+                    slot.classList.remove('correct-slot', 'incorrect-slot');
+                });
+                
+                // Show all components again
+                document.querySelectorAll('.draggable-component').forEach(component => {
+                    component.style.display = 'block';
+                });
+                
+                // Hide score display
+                document.getElementById('score-display').classList.remove('show');
+                
+                // Reset explanation visibility
+                document.getElementById('explanation-5').classList.remove('show');
+                document.getElementById('toggle-model-solution').innerHTML = '<i class="fas fa-chevron-down"></i> View Model Solution';
             });
             
-            // Show model solution for Create level
-            document.querySelector('.solution-btn[data-item="5"]').addEventListener('click', function() {
+            // Model solution for Item 5
+            const modelSolution = {
+                'ingestion': ['auto-loader'],
+                'processing': ['dlt', 'medallion'],
+                'quality': ['sql-alerts'],
+                'storage': ['unity-catalog'],
+                'monitoring': ['streaming-checkpoints', 'sql-alerts']
+            };
+            
+            // Alternative acceptable solutions
+            const alternativeSolutions = {
+                'ingestion': [['auto-loader'], ['foreach-batch']],
+                'processing': [['dlt', 'medallion'], ['dlt'], ['medallion', 'foreach-batch']],
+                'quality': [['sql-alerts'], ['dlt']],
+                'storage': [['unity-catalog'], ['vacuum']],
+                'monitoring': [['streaming-checkpoints', 'sql-alerts'], ['sql-alerts'], ['streaming-checkpoints']]
+            };
+            
+            // Validate design button
+            document.getElementById('validate-design').addEventListener('click', function() {
+                const userDesign = {};
+                let score = 0;
+                let totalSlots = 5;
+                
+                // Collect user's design
+                document.querySelectorAll('.design-slot').forEach(slot => {
+                    const slotName = slot.getAttribute('data-slot');
+                    const components = Array.from(slot.querySelectorAll('.draggable-component'))
+                        .map(comp => comp.getAttribute('data-component'));
+                    userDesign[slotName] = components;
+                });
+                
+                // Validate each slot
+                document.querySelectorAll('.design-slot').forEach(slot => {
+                    const slotName = slot.getAttribute('data-slot');
+                    const userComponents = userDesign[slotName] || [];
+                    
+                    // Check if slot has any components
+                    if (userComponents.length === 0) {
+                        slot.classList.remove('correct-slot', 'incorrect-slot');
+                        return;
+                    }
+                    
+                    // Check against model solution and alternatives
+                    let isCorrect = false;
+                    
+                    // Check model solution
+                    const modelComponents = modelSolution[slotName];
+                    if (arraysEqual(userComponents.sort(), modelComponents.sort())) {
+                        isCorrect = true;
+                    } else {
+                        // Check alternative solutions
+                        for (const altSolution of alternativeSolutions[slotName]) {
+                            if (arraysEqual(userComponents.sort(), altSolution.sort())) {
+                                isCorrect = true;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // Apply visual feedback
+                    if (isCorrect) {
+                        slot.classList.add('correct-slot');
+                        slot.classList.remove('incorrect-slot');
+                        score++;
+                    } else {
+                        slot.classList.add('incorrect-slot');
+                        slot.classList.remove('correct-slot');
+                    }
+                });
+                
+                // Show score
+                const scoreDisplay = document.getElementById('score-display');
+                const scoreValue = document.getElementById('score-value');
+                const scoreMessage = document.getElementById('score-message');
+                
+                scoreValue.textContent = `${score}/${totalSlots}`;
+                
+                if (score === totalSlots) {
+                    scoreMessage.textContent = 'Excellent! Your design matches the recommended architecture.';
+                    scoreMessage.style.color = '#4caf50';
+                } else if (score >= 3) {
+                    scoreMessage.textContent = 'Good effort! Review the model solution to improve your design.';
+                    scoreMessage.style.color = '#ff9800';
+                } else {
+                    scoreMessage.textContent = 'Review the model solution to understand the recommended architecture.';
+                    scoreMessage.style.color = '#f44336';
+                }
+                
+                scoreDisplay.classList.add('show');
+                
+                // Scroll to score display
+                scoreDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+            
+            // Show model solution
+            document.getElementById('show-model-solution').addEventListener('click', function() {
+                // Clear existing design first
+                document.getElementById('clear-design').click();
+                
+                // Populate with model solution
+                for (const [slotName, components] of Object.entries(modelSolution)) {
+                    const slot = document.querySelector(`.design-slot[data-slot="${slotName}"]`);
+                    slot.innerHTML = `<strong>${slotName.charAt(0).toUpperCase() + slotName.slice(1)} Layer:</strong>`;
+                    
+                    components.forEach(componentId => {
+                        const component = document.querySelector(`.draggable-component[data-component="${componentId}"]`);
+                        if (component) {
+                            const clonedComponent = component.cloneNode(true);
+                            clonedComponent.style.opacity = '1';
+                            clonedComponent.draggable = false;
+                            clonedComponent.style.cursor = 'default';
+                            slot.appendChild(clonedComponent);
+                            
+                            // Hide from pool
+                            component.style.display = 'none';
+                        }
+                    });
+                    
+                    slot.classList.add('correct-slot');
+                }
+                
+                // Show perfect score
+                const scoreDisplay = document.getElementById('score-display');
+                const scoreValue = document.getElementById('score-value');
+                const scoreMessage = document.getElementById('score-message');
+                
+                scoreValue.textContent = '5/5';
+                scoreMessage.textContent = 'This is the model solution. Each component is placed according to best practices.';
+                scoreMessage.style.color = '#4caf50';
+                scoreDisplay.classList.add('show');
+                
+                // Show explanation
+                document.getElementById('explanation-5').classList.add('show');
+                document.getElementById('toggle-model-solution').innerHTML = '<i class="fas fa-chevron-up"></i> Hide Model Solution';
+            });
+            
+            // Toggle model solution visibility
+            document.getElementById('toggle-model-solution').addEventListener('click', function() {
                 const explanation = document.getElementById('explanation-5');
                 explanation.classList.toggle('show');
                 
                 if (explanation.classList.contains('show')) {
-                    this.textContent = 'Hide Model Solution';
+                    this.innerHTML = '<i class="fas fa-chevron-up"></i> Hide Model Solution';
                 } else {
-                    this.textContent = 'Show Model Solution';
+                    this.innerHTML = '<i class="fas fa-chevron-down"></i> View Model Solution';
                 }
             });
+            
+            // Helper function to compare arrays
+            function arraysEqual(arr1, arr2) {
+                if (arr1.length !== arr2.length) return false;
+                const sorted1 = [...arr1].sort();
+                const sorted2 = [...arr2].sort();
+                return sorted1.every((value, index) => value === sorted2[index]);
+            }
         });
     </script>
 </body>
 </html>
+            
+     
