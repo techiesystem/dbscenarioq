@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks Certification Exam Items - Interactive Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(to right, #3C6EAC, #6A9AD6);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .cognitive-levels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .level-tab {
+            flex: 1;
+            min-width: 180px;
+            padding: 15px;
+            text-align: center;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+        }
+
+        .level-tab:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .level-tab.active {
+            border-color: #3C6EAC;
+            background: #f0f7ff;
+        }
+
+        .level-tab h3 {
+            color: #3C6EAC;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+
+        .level-tab .icon {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #6A9AD6;
+        }
+
+        .item-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .item-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eaeaea;
+        }
+
+        .item-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .item-level {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .level-1 { background: #e1f5e1; color: #2e7d32; }
+        .level-2 { background: #e3f2fd; color: #1565c0; }
+        .level-3 { background: #fff3e0; color: #ef6c00; }
+        .level-4 { background: #fce4ec; color: #c2185b; }
+        .level-5 { background: #f3e5f5; color: #7b1fa2; }
+
+        .cognitive-target {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3C6EAC;
+        }
+
+        .cognitive-target h4 {
+            color: #3C6EAC;
+            margin-bottom: 5px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+
+        .options-container {
+            margin: 25px 0;
+        }
+
+        .option {
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #f8f9fa;
+            border-color: #6A9AD6;
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #3C6EAC;
+        }
+
+        .option.correct {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+
+        .drag-drop-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .component-pool, .design-area {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 300px;
+        }
+
+        .component-pool h4, .design-area h4 {
+            color: #3C6EAC;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .draggable-component {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+
+        .draggable-component:hover {
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .design-slot {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 2px dashed #ccc;
+            min-height: 70px;
+        }
+
+        .design-slot.highlight {
+            border-color: #3C6EAC;
+            background: #f0f7ff;
+        }
+
+        .solution-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 30px;
+            background: #3C6EAC;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .solution-btn:hover {
+            background: #2c5a94;
+            transform: translateY(-2px);
+        }
+
+        .explanation {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border-left: 4px solid #4caf50;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .explanation h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .cognitive-levels {
+                flex-direction: column;
+            }
+            
+            .drag-drop-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-database"></i> Databricks Certification Exam Items</h1>
+            <p>Interactive demonstration of scenario-based questions across cognitive levels for high-stakes proctored exams</p>
+        </div>
+
+        <div class="cognitive-levels">
+            <div class="level-tab active" data-level="1">
+                <div class="icon"><i class="fas fa-brain"></i></div>
+                <h3>Recall</h3>
+                <p>Basic Knowledge</p>
+            </div>
+            <div class="level-tab" data-level="2">
+                <div class="icon"><i class="fas fa-cogs"></i></div>
+                <h3>Apply</h3>
+                <p>Procedural Application</p>
+            </div>
+            <div class="level-tab" data-level="3">
+                <div class="icon"><i class="fas fa-search"></i></div>
+                <h3>Analyze</h3>
+                <p>Troubleshooting</p>
+            </div>
+            <div class="level-tab" data-level="4">
+                <div class="icon"><i class="fas fa-balance-scale"></i></div>
+                <h3>Evaluate</h3>
+                <p>Architecture Decision</p>
+            </div>
+            <div class="level-tab" data-level="5">
+                <div class="icon"><i class="fas fa-lightbulb"></i></div>
+                <h3>Create</h3>
+                <p>Solution Design</p>
+            </div>
+        </div>
+
+        <!-- Recall Level Item -->
+        <div class="item-container active" id="item-1">
+            <div class="item-header">
+                <div class="item-title">
+                    <h2>Item 1: Unity Catalog Hierarchy</h2>
+                    <span class="item-level level-1">Recall Level</span>
+                </div>
+                <div class="item-difficulty">
+                    <span class="difficulty-label">Estimated Time: 1 min</span>
+                </div>
+            </div>
+
+            <div class="cognitive-target">
+                <h4><i class="fas fa-bullseye"></i> Cognitive Target</h4>
+                <p>Remembering Unity Catalog hierarchy and object relationships</p>
+            </div>
+
+            <div class="question-text">
+                <p>In Unity Catalog, which object serves as the highest-level container for organizing data assets?</p>
+            </div>
+
+            <div class="options-container">
+                <div class="option" data-value="A">A) Schema</div>
+                <div class="option" data-value="B">B) Table</div>
+                <div class="option" data-value="C">C) Metastore</div>
+                <div class="option" data-value="D">D) Catalog</div>
+            </div>
+
+            <button class="solution-btn" data-item="1">Show Answer & Explanation</button>
+
+            <div class="explanation" id="explanation-1">
+                <h4><i class="fas fa-check-circle"></i> Correct Answer: C) Metastore</h4>
+                <p><strong>Explanation:</strong> In Unity Catalog, the hierarchy is: Metastore (highest level) → Catalog → Schema → Table. The metastore is the top-level container that manages metadata for all data assets. Each metastore can be associated with multiple workspaces and contains catalogs, which in turn contain schemas and tables.</p>
+                <p><strong>Why others are incorrect:</strong></p>
+                <ul>
+                    <li><strong>Schema:</strong> A schema exists within a catalog and contains tables</li>
+                    <li><strong>Table:</strong> Tables exist within schemas and are at the lowest level</li>
+                    <li><strong>Catalog:</strong> While important, catalogs exist within metastores</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Apply Level Item -->
+        <div class="item-container" id="item-2">
+            <div class="item-header">
+                <div class="item-title">
+                    <h2>Item 2: Delta Live Tables Configuration</h2>
+                    <span class="item-level level-2">Apply Level</span>
+                </div>
+                <div class="item-difficulty">
+                    <span class="difficulty-label">Estimated Time: 3 min</span>
+                </div>
+            </div>
+
+            <div class="cognitive-target">
+                <h4><i class="fas fa-bullseye"></i> Cognitive Target</h4>
+                <p>Applying DLT syntax and configuration to meet streaming data requirements</p>
+            </div>
+
+            <div class="question-text">
+                <p>You need to configure a Delta Live Tables pipeline to process streaming data from an Azure Event Hub. The pipeline should:</p>
+                <ul>
+                    <li>Process data incrementally</li>
+                    <li>Handle late-arriving data up to 24 hours</li>
+                    <li>Write results to a gold table for reporting</li>
+                </ul>
+                <p>Which DLT syntax structure should you use?</p>
+            </div>
+
+            <div class="code-block">
+@dlt.table<br>
+def process_stream():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return spark.readStream.format("eventhubs")...<br><br>
+
+@dlt.table(partition_cols=["date"])<br>
+def process_stream():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return spark.read.format("eventhubs")...<br><br>
+
+@dlt.table<br>
+def process_stream():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return spark.read.format("eventhubs")...<br><br>
+
+@dlt.view<br>
+def process_stream():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return spark.readStream.format("eventhubs")...
+            </div>
+
+            <div class="options-container">
+                <div class="option" data-value="A">A) Option 1</div>
+                <div class="option" data-value="B">B) Option 2</div>
+                <div class="option" data-value="C">C) Option 3</div>
+                <div class="option" data-value="D">D) Option 4</div>
+            </div>
+
+            <button class="solution-btn" data-item="2">Show Answer & Explanation</button>
+
+            <div class="explanation" id="explanation-2">
+                <h4><i class="fas fa-check-circle"></i> Correct Answer: A) Option 1</h4>
+                <p><strong>Explanation:</strong> For streaming data processing with DLT, you need:</p>
+                <ol>
+                    <li><code>@dlt.table</code> decorator to create a table (not a view)</li>
+                    <li><code>spark.readStream</code> to process data incrementally</li>
+                    <li>DLT automatically handles late-arriving data with watermarking</li>
+                </ol>
+                <p><strong>Why others are incorrect:</strong></p>
+                <ul>
+                    <li><strong>Option 2:</strong> Uses <code>spark.read</code> which is for batch, not streaming</li>
+                    <li><strong>Option 3:</strong> Also uses batch reading instead of streaming</li>
+                    <li><strong>Option 4:</strong> Creates a view instead of a table</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Analyze Level Item -->
+        <div class="item-container" id="item-3">
+            <div class="item-header">
+                <div class="item-title">
+                    <h2>Item 3: Shuffle Partition Error</h2>
+                    <span class="item-level level-3">Analyze Level</span>
+                </div>
+                <div class="item-difficulty">
+                    <span class="difficulty-label">Estimated Time: 4 min</span>
+                </div>
+            </div>
+
+            <div class="cognitive-target">
+                <h4><i class="fas fa-bullseye"></i> Cognitive Target</h4>
+                <p>Analyzing Spark configuration errors in relation to cluster resources and workload characteristics</p>
+            </div>
+
+            <div class="question-text">
+                <p>A data engineer reports that their daily job is failing with the error:</p>
+                <div class="code-block" style="background:#ffebee;color:#c62828;">
+"Shuffle partition count (2000) exceeds the maximum allowed (1000)"
+                </div>
+                <p>They provide this job configuration:</p>
+                <div class="code-block">
+spark.conf.set("spark.sql.shuffle.partitions", "2000")<br>
+spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")
+                </div>
+                <p>The cluster has:</p>
+                <ul>
+                    <li>Worker type: Standard_DS3_v2 (4 cores, 14GB memory)</li>
+                    <li>Workers: 4</li>
+                    <li>Databricks Runtime: 11.3 LTS</li>
+                </ul>
+                <p>Which action would <strong>MOST effectively</strong> resolve this issue?</p>
+            </div>
+
+            <div class="options-container">
+                <div class="option" data-value="A">A) Increase cluster workers to 8</div>
+                <div class="option" data-value="B">B) Change <code>spark.sql.shuffle.partitions</code> to 500</div>
+                <div class="option" data-value="C">C) Disable <code>spark.databricks.delta.optimizeWrite</code></div>
+                <div class="option" data-value="D">D) Upgrade to Standard_DS4_v2 worker type</div>
+            </div>
+
+            <button class="solution-btn" data-item="3">Show Answer & Explanation</button>
+
+            <div class="explanation" id="explanation-3">
+                <h4><i class="fas fa-check-circle"></i> Correct Answer: B) Change spark.sql.shuffle.partitions to 500</h4>
+                <p><strong>Explanation:</strong> The error clearly states the shuffle partition count (2000) exceeds the maximum allowed (1000). The most direct solution is to reduce the partition count to a value within limits. For a cluster with 4 workers, 500 partitions provides good parallelism (approximately 125 partitions per worker).</p>
+                <p><strong>Why others are incorrect:</strong></p>
+                <ul>
+                    <li><strong>A) Increasing workers:</strong> Might help with performance but doesn't directly fix the configuration error</li>
+                    <li><strong>C) Disabling optimizeWrite:</strong> Unrelated to shuffle partitions; optimizeWrite affects file sizes during writes</li>
+                    <li><strong>D) Upgrading worker type:</strong> More memory might help but doesn't address the configuration limit</li>
+                </ul>
+                <p><strong>Best Practice:</strong> Set <code>spark.sql.shuffle.partitions</code> to (number of cores × 2-3) for optimal performance.</p>
+            </div>
+        </div>
+
+        <!-- Evaluate Level Item -->
+        <div class="item-container" id="item-4">
+            <div class="item-header">
+                <div class="item-title">
+                    <h2>Item 4: Healthcare Platform Architecture</h2>
+                    <span class="item-level level-4">Evaluate Level</span>
+                </div>
+                <div class="item-difficulty">
+                    <span class="difficulty-label">Estimated Time: 5 min</span>
+                </div>
+            </div>
+
+            <div class="cognitive-target">
+                <h4><i class="fas fa-bullseye"></i> Cognitive Target</h4>
+                <p>Evaluating architectural completeness against compliance and business requirements</p>
+            </div>
+
+            <div class="question-text">
+                <p>A healthcare company needs to implement a patient analytics platform on Databricks with these requirements:</p>
+                <ol>
+                    <li>HIPAA compliance with audit trails</li>
+                    <li>Data sharing with external research partners</li>
+                    <li>Row-level security by department</li>
+                    <li>Historical data versioning for compliance</li>
+                </ol>
+                <p>They propose this architecture:</p>
+                <ul>
+                    <li>Unity Catalog with separate catalogs per department</li>
+                    <li>Delta Sharing for external data distribution</li>
+                    <li>Dynamic views with <code>CURRENT_USER()</code> for row filtering</li>
+                    <li>Delta Time Travel for versioning</li>
+                </ul>
+                <p>Which component is <strong>MISSING</strong> for complete HIPAA compliance?</p>
+            </div>
+
+            <div class="options-container">
+                <div class="option" data-value="A">A) Audit logging configuration</div>
+                <div class="option" data-value="B">B) Data encryption at rest</div>
+                <div class="option" data-value="C">C) Cluster isolation policies</div>
+                <div class="option" data-value="D">D) All required components are present</div>
+            </div>
+
+            <div class="question-text" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee;">
+                <p><strong>Follow-up:</strong> If you identify a missing component, which configuration would address it?</p>
+            </div>
+
+            <button class="solution-btn" data-item="4">Show Answer & Explanation</button>
+
+            <div class="explanation" id="explanation-4">
+                <h4><i class="fas fa-check-circle"></i> Correct Answer: A) Audit logging configuration</h4>
+                <p><strong>Explanation:</strong> While the architecture includes many HIPAA-relevant components, audit logging is explicitly required by HIPAA to track access to protected health information (PHI). Databricks provides audit logs that must be explicitly configured and monitored.</p>
+                <p><strong>Follow-up Answer:</strong> To address this, configure Databricks audit logs to capture:</p>
+                <ul>
+                    <li>All data access events</li>
+                    <li>User authentication and authorization events</li>
+                    <li>Configuration changes</li>
+                    <li>Export logs to a secure, immutable storage for 6+ years</li>
+                </ul>
+                <p><strong>Why others are not the best answer:</strong></p>
+                <ul>
+                    <li><strong>B) Data encryption:</strong> Databricks provides encryption at rest by default in cloud storage</li>
+                    <li><strong>C) Cluster isolation:</strong> While important, not explicitly missing from the proposal</li>
+                    <li><strong>D) All present:</strong> Incorrect because audit logging is not mentioned</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Create Level Item -->
+        <div class="item-container" id="item-5">
+            <div class="item-header">
+                <div class="item-title">
+                    <h2>Item 5: IoT Data Ingestion Design</h2>
+                    <span class="item-level level-5">Create Level</span>
+                </div>
+                <div class="item-difficulty">
+                    <span class="difficulty-label">Estimated Time: 8 min</span>
+                </div>
+            </div>
+
+            <div class="cognitive-target">
+                <h4><i class="fas fa-bullseye"></i> Cognitive Target</h4>
+                <p>Creating an end-to-end solution architecture based on requirements and constraints</p>
+            </div>
+
+            <div class="question-text">
+                <p>Design a data ingestion pattern for IoT sensor data with these characteristics:</p>
+                <ul>
+                    <li>10,000 devices sending JSON data every 5 seconds</li>
+                    <li>Data must be queryable within 30 seconds of arrival</li>
+                    <li>Need to detect and quarantine malformed records</li>
+                    <li>Historical data retention for 7 years (warm storage)</li>
+                </ul>
+                <p><strong>Drag and drop</strong> the components to create your solution:</p>
+            </div>
+
+            <div class="drag-drop-container">
+                <div class="component-pool">
+                    <h4><i class="fas fa-box-open"></i> Available Components</h4>
+                    <div class="draggable-component" draggable="true" data-component="auto-loader">
+                        <i class="fas fa-arrows-alt-h"></i> Auto Loader with cloudFiles format
+                    </div>
+                    <div class="draggable-component" draggable="true" data-component="dlt">
+                        <i class="fas fa-arrows-alt-h"></i> Delta Live Tables with APPLY CHANGES INTO
+                    </div>
+                    <div class="draggable-component" draggable="true" data-component="streaming-checkpoints">
+                        <i class="fas fa-arrows-alt-h"></i> Structured Streaming checkpoints
+                    </div>
+                    <div class="draggable-component" draggable="true" data-component="medallion">
+                        <i class="fas fa-arrows-alt-h"></i> Bronze/Silver/Gold medallion architecture
+                    </div>
+                    <div class="draggable-component" draggable="true" data-component="vacuum">
+                        <i class="fas fa-arrows-alt-h"></i> Delta Table VACUUM retention
+                    </div>
+                    <div class="draggable-component" draggable="true" data-component="unity-catalog">
+                        <i class="fas fa-arrows-alt-h"></i> Unity Catalog access controls
+                    </div>
+                    <div class="draggable-component" draggable="true" data-component="foreach-batch">
+                        <i class="fas fa-arrows-alt-h"></i> Spark Streaming foreachBatch
+                    </div>
+                    <div class="draggable-component" draggable="true" data-component="sql-alerts">
+                        <i class="fas fa-arrows-alt-h"></i> Databricks SQL Alerts
+                    </div>
+                </div>
+
+                <div class="design-area">
+                    <h4><i class="fas fa-layer-group"></i> Solution Architecture</h4>
+                    <div class="design-slot" data-slot="ingestion">
+                        <strong>Ingestion Layer:</strong> Drag component here
+                    </div>
+                    <div class="design-slot" data-slot="processing">
+                        <strong>Processing Layer:</strong> Drag component here
+                    </div>
+                    <div class="design-slot" data-slot="quality">
+                        <strong>Quality Layer:</strong> Drag component here
+                    </div>
+                    <div class="design-slot" data-slot="storage">
+                        <strong>Storage Layer:</strong> Drag component here
+                    </div>
+                    <div class="design-slot" data-slot="monitoring">
+                        <strong>Monitoring:</strong> Drag component here
+                    </div>
+                </div>
+            </div>
+
+            <button class="solution-btn" id="validate-design">Validate Design</button>
+            <button class="solution-btn" data-item="5" style="background: #6c757d;">Show Model Solution</button>
+
+            <div class="explanation" id="explanation-5">
+                <h4><i class="fas fa-check-circle"></i> Model Solution</h4>
+                <p><strong>Recommended Architecture:</strong></p>
+                <table style="width:100%; border-collapse: collapse; margin: 15px 0;">
+                    <tr style="background:#f8f9fa;">
+                        <th style="padding:10px; text-align:left;">Layer</th>
+                        <th style="padding:10px; text-align:left;">Component</th>
+                        <th style="padding:10px; text-align:left;">Rationale</th>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Ingestion</strong></td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">Auto Loader with cloudFiles</td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">Efficiently ingests 10k devices × 12/min = 120k files/minute</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Processing</strong></td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">Delta Live Tables + Medallion</td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">Provides ETL framework with Bronze(raw)/Silver(cleaned)/Gold(aggregated)</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Quality</strong></td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">DLT Expectations + SQL Alerts</td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">Detects/quarantines malformed records with alerting</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Storage</strong></td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">Delta Tables + Unity Catalog</td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">Provides Time Travel, ACID transactions, and governance</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;"><strong>Monitoring</strong></td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">SQL Alerts + Streaming Checkpoints</td>
+                        <td style="padding:10px; border-bottom:1px solid #ddd;">Ensures data freshness and pipeline reliability</td>
+                    </tr>
+                </table>
+                <p><strong>Key Design Decisions:</strong></p>
+                <ol>
+                    <li><strong>Auto Loader:</strong> Scales automatically with incoming file volume</li>
+                    <li><strong>Delta Live Tables:</strong> Manages streaming state, handles late data, provides data quality</li>
+                    <li><strong>Medallion Architecture:</strong> Separates concerns and enables incremental quality improvements</li>
+                    <li><strong>7-Year Retention:</strong> Configure Delta table retention policies, archive cold data to cheaper storage</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-shield-alt"></i> <strong>High-Stakes Proctored Exam Design</strong> | Databricks Certification Development</p>
+            <p>These items demonstrate progressive cognitive complexity for valid, defensible certification exams</p>
+            <p style="margin-top: 10px; font-size: 0.8rem; color: #888;">© 2025 | Kannan Kasi | Databricks Certification Exam Development Team</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.level-tab');
+            const items = document.querySelectorAll('.item-container');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const level = this.getAttribute('data-level');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding item
+                    items.forEach(item => item.classList.remove('active'));
+                    document.getElementById(`item-${level}`).classList.add('active');
+                });
+            });
+            
+            // Multiple choice option selection
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selection from siblings
+                    const siblings = this.parentElement.children;
+                    for (let sibling of siblings) {
+                        sibling.classList.remove('selected');
+                    }
+                    
+                    // Select this option
+                    this.classList.add('selected');
+                    
+                    // For demo purposes, show if correct (in real exam, this wouldn't happen)
+                    const itemId = this.closest('.item-container').id.split('-')[1];
+                    const correctAnswers = {
+                        '1': 'C',
+                        '2': 'A',
+                        '3': 'B',
+                        '4': 'A'
+                    };
+                    
+                    if (correctAnswers[itemId] === this.getAttribute('data-value')) {
+                        this.classList.add('correct');
+                    } else {
+                        this.classList.add('incorrect');
+                    }
+                });
+            });
+            
+            // Show explanation buttons
+            document.querySelectorAll('.solution-btn[data-item]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemId = this.getAttribute('data-item');
+                    const explanation = document.getElementById(`explanation-${itemId}`);
+                    explanation.classList.toggle('show');
+                    
+                    // Toggle button text
+                    if (explanation.classList.contains('show')) {
+                        this.textContent = 'Hide Explanation';
+                    } else {
+                        this.textContent = 'Show Answer & Explanation';
+                    }
+                });
+            });
+            
+            // Drag and drop functionality for Create level item
+            let draggedComponent = null;
+            
+            document.querySelectorAll('.draggable-component').forEach(component => {
+                component.addEventListener('dragstart', function(e) {
+                    draggedComponent = this;
+                    this.style.opacity = '0.5';
+                });
+                
+                component.addEventListener('dragend', function() {
+                    this.style.opacity = '1';
+                    draggedComponent = null;
+                });
+            });
+            
+            document.querySelectorAll('.design-slot').forEach(slot => {
+                slot.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('highlight');
+                });
+                
+                slot.addEventListener('dragleave', function() {
+                    this.classList.remove('highlight');
+                });
+                
+                slot.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('highlight');
+                    
+                    if (draggedComponent) {
+                        // Clone the component
+                        const clonedComponent = draggedComponent.cloneNode(true);
+                        clonedComponent.style.opacity = '1';
+                        clonedComponent.draggable = false;
+                        clonedComponent.style.cursor = 'default';
+                        
+                        // Clear slot and add component
+                        this.innerHTML = `<strong>${this.getAttribute('data-slot').charAt(0).toUpperCase() + this.getAttribute('data-slot').slice(1)} Layer:</strong>`;
+                        this.appendChild(clonedComponent);
+                    }
+                });
+            });
+            
+            // Validate design button
+            document.getElementById('validate-design').addEventListener('click', function() {
+                alert('Design validation would occur in the actual exam environment. For this demo, see the "Model Solution" for recommended architecture.');
+            });
+            
+            // Show model solution for Create level
+            document.querySelector('.solution-btn[data-item="5"]').addEventListener('click', function() {
+                const explanation = document.getElementById('explanation-5');
+                explanation.classList.toggle('show');
+                
+                if (explanation.classList.contains('show')) {
+                    this.textContent = 'Hide Model Solution';
+                } else {
+                    this.textContent = 'Show Model Solution';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
